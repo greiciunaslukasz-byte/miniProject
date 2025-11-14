@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stable Selection Sort (z buforem) - Wizualizacja</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+
+        header .algorithm-info {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 20px;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            height: fit-content;
+            max-height: calc(100vh - 100px);
+            overflow-y: auto;
+        }
+
+        .control-section,
+        .animation-section,
+        .metrics-section,
+        .export-section,
+        .comparison-section {
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .control-section:last-child,
+        .animation-section:last-child,
+        .metrics-section:last-child,
+        .export-section:last-child,
+        .comparison-section:last-child {
+            border-bottom: none;
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .button-group.grid-3 {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .canvas-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        #visualization-canvas {
+            max-width: 100%;
+            height: auto;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .arrays-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .array-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .array-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .array-display {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #333;
+            word-break: break-all;
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .metric-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .metric-value {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .stability-info {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .stability-info.stable {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .stability-info.unstable {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .pseudocode-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .pseudocode {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .pseudocode-line {
+            padding: 5px 10px;
+            margin: 2px 0;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .pseudocode-line.active {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            font-weight: bold;
+        }
+
+        .comparison-chart {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .comparison-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .comparison-label {
+            width: 120px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .comparison-bar-container {
+            flex: 1;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 0 10px;
+        }
+
+        .comparison-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s;
+        }
+
+        .comparison-value {
+            width: 80px;
+            text-align: right;
+            font-weight: bold;
+            color: #667eea;
+            font-size: 12px;
+        }
+
+        .edge-cases-info {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #004085;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                max-height: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔢 Stable Selection Sort (z buforem)</h1>
+            <div class="algorithm-info">
+                <strong>O(n²) / O(n²) / O(n²)</strong> | 
+                <strong>Stabilny: TAK</strong> | 
+                <strong>In-place: NIE</strong> | 
+                <strong>Parametry: rozmiar/strategia bufora</strong>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <aside class="sidebar">
+                <section class="control-section">
+                    <h2>⚙️ Kontrola</h2>
+                    
+                    <div class="form-group">
+                        <label for="algorithm">Algorytm:</label>
+                        <select id="algorithm">
+                            <option value="stable">Stable Selection Sort</option>
+                            <option value="normal">Selection Sort (porównanie)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="buffer-strategy-group">
+                        <label for="buffer-strategy">Strategia bufora:</label>
+                        <select id="buffer-strategy">
+                            <option value="full">Full (pełny bufor)</option>
+                            <option value="minimal">Minimal (minimalny bufor)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="array-size">Rozmiar tablicy (N): <span id="size-value">15</span></label>
+                        <input type="range" id="array-size" min="5" max="50" value="15">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="distribution">Typ danych:</label>
+                        <select id="distribution">
+                            <option value="random">Losowe</option>
+                            <option value="ascending">Rosnące</option>
+                            <option value="descending">Malejące</option>
+                            <option value="almost-sorted">Prawie posortowane</option>
+                            <option value="duplicates">Z duplikatami</option>
+                            <option value="manual">Ręczne wprowadzenie</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="manual-input-group" style="display: none;">
+                        <label for="manual-input">Wprowadź liczby (oddzielone spacją):</label>
+                        <input type="text" id="manual-input" placeholder="5 2 8 1 9 3" value="5 2 8 1 9 3">
+                    </div>
+
+                    <div class="button-group">
+                        <button id="reset-btn" class="btn btn-secondary">🔄 Reset</button>
+                        <button id="generate-btn" class="btn btn-primary">▶️ Generuj i Sortuj</button>
+                    </div>
+                </section>
+
+                <section class="animation-section" id="animation-section" style="display: none;">
+                    <h2>🎬 Animacja</h2>
+                    
+                    <div class="form-group">
+                        <label for="speed">Prędkość (ms): <span id="speed-value">200</span></label>
+                        <input type="range" id="speed" min="10" max="1000" value="200">
+                    </div>
+
+                    <div class="button-group grid-3">
+                        <button id="pause-btn" class="btn btn-secondary">⏸️ Pause</button>
+                        <button id="play-btn" class="btn btn-primary">▶️ Play</button>
+                        <button id="step-btn" class="btn btn-secondary">⏭️ Step</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="step-slider">Krok: <span id="step-info">0/0</span></label>
+                        <input type="range" id="step-slider" min="0" max="0" value="0">
+                    </div>
+                </section>
+
+                <section class="metrics-section" id="metrics-section" style="display: none;">
+                    <h2>📈 Metryki</h2>
+                    <div class="metric">
+                        <span class="metric-label">Porównania:</span>
+                        <span class="metric-value" id="metric-comparisons">0</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Zapisy:</span>
+                        <span class="metric-value" id="metric-writes">0</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Zamiany:</span>
+                        <span class="metric-value" id="metric-swaps">0</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Czas (ms):</span>
+                        <span class="metric-value" id="metric-time">0.00</span>
+                    </div>
+
+                    <div class="stability-info stable" id="stability-info">
+                        🟢 <strong>Stabilny:</strong> Tak - elementy o tej samej wartości zachowują względną kolejność.
+                    </div>
+                </section>
+
+                <section class="comparison-section" id="comparison-section" style="display: none;">
+                    <h2>📊 Porównanie algorytmów</h2>
+                    <div id="comparison-chart" class="comparison-chart"></div>
+                </section>
+
+                <section class="export-section" id="export-section" style="display: none;">
+                    <h2>💾 Eksport</h2>
+                    <div class="button-group">
+                        <button id="export-csv-btn" class="btn btn-secondary">📄 CSV</button>
+                        <button id="export-png-btn" class="btn btn-secondary">🖼️ PNG</button>
+                    </div>
+                </section>
+            </aside>
+
+            <main class="content">
+                <div class="canvas-container">
+                    <canvas id="visualization-canvas"></canvas>
+                </div>
+
+                <div class="arrays-display">
+                    <div class="array-box">
+                        <h3>Tablica oryginalna:</h3>
+                        <div id="original-array" class="array-display">-</div>
+                    </div>
+                    <div class="array-box">
+                        <h3>Tablica posortowana:</h3>
+                        <div id="sorted-array" class="array-display">-</div>
+                    </div>
+                </div>
+
+                <section class="pseudocode-section" id="pseudocode-section" style="display: none;">
+                    <h2>📝 Pseudokod (tryb krok po kroku)</h2>
+                    <div id="pseudocode" class="pseudocode"></div>
+                </section>
+
+                <div class="edge-cases-info" id="edge-cases-info" style="display: none;">
+                    <strong>Przypadki brzegowe:</strong> Algorytm obsługuje puste tablice, tablice z jednym elementem, 
+                    tablice z wszystkimi elementami równymi oraz tablice z duplikatami. 
+                    Stabilność jest zachowana dla wszystkich przypadków.
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // ========== DATA GENERATOR ==========
+        class DataGenerator {
+            static random(n, minVal = 1, maxVal = 100) {
+                return Array.from({ length: n }, () => 
+                    Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal
+                );
+            }
+
+            static ascending(n, start = 1) {
+                return Array.from({ length: n }, (_, i) => start + i);
+            }
+
+            static descending(n, start = 100) {
+                return Array.from({ length: n }, (_, i) => start - i);
+            }
+
+            static almostSorted(n, swaps = 3) {
+                const arr = this.ascending(n);
+                for (let i = 0; i < Math.min(swaps, Math.floor(n / 2)); i++) {
+                    const idx1 = Math.floor(Math.random() * n);
+                    const idx2 = Math.floor(Math.random() * n);
+                    [arr[idx1], arr[idx2]] = [arr[idx2], arr[idx1]];
+                }
+                return arr;
+            }
+
+            static withDuplicates(n, uniqueValues = 5) {
+                const values = Array.from({ length: uniqueValues }, (_, i) => i + 1);
+                return Array.from({ length: n }, () => 
+                    values[Math.floor(Math.random() * values.length)]
+                );
+            }
+
+            static fromInput(inputStr) {
+                try {
+                    return inputStr
+                        .trim()
+                        .split(/[\s,]+/)
+                        .map(x => parseInt(x.trim()))
+                        .filter(x => !isNaN(x));
+                } catch (e) {
+                    return [];
+                }
+            }
+        }
+
+        // ========== STABLE SELECTION SORT ==========
+        class StableSelectionSort {
+            constructor(bufferStrategy = "full") {
+                this.bufferStrategy = bufferStrategy;
+                this.comparisons = 0;
+                this.swaps = 0;
+                this.writes = 0;
+                this.startTime = null;
+            }
+
+            *sort(arr) {
+                this.comparisons = 0;
+                this.swaps = 0;
+                this.writes = 0;
+                this.startTime = performance.now();
+
+                const n = arr.length;
+                
+                // Przypadki brzegowe
+                if (n === 0) {
+                    return;
+                }
+                if (n === 1) {
+                    yield { type: 'mark_sorted', indices: [0], array: [...arr] };
+                    return;
+                }
+
+                const buffer = [];
+
+                for (let i = 0; i < n; i++) {
+                    // Znajdź minimum w pozostałej części
+                    let minIdx = i;
+                    for (let j = i + 1; j < n; j++) {
+                        yield { type: 'compare', indices: [j, minIdx], array: [...arr] };
+                        this.comparisons++;
+                        if (arr[j] < arr[minIdx]) {
+                            minIdx = j;
+                        }
+                    }
+
+                    // Jeśli minimum nie jest na pozycji i, przesuń elementy
+                    if (minIdx !== i) {
+                        const minValue = arr[minIdx];
+
+                        // Strategia bufora
+                        if (this.bufferStrategy === "full") {
+                            buffer.push(...arr.slice(i, minIdx));
+                        }
+
+                        // Przesuń elementy w lewo (od i do minIdx-1)
+                        for (let k = minIdx; k > i; k--) {
+                            yield { type: 'write', indices: [k], value: arr[k - 1], array: [...arr] };
+                            this.writes++;
+                            arr[k] = arr[k - 1];
+                        }
+
+                        // Wstaw minimum na pozycję i
+                        yield { type: 'write', indices: [i], value: minValue, array: [...arr] };
+                        this.writes++;
+                        arr[i] = minValue;
+
+                        buffer.length = 0;
+                    }
+
+                    yield { type: 'mark_sorted', indices: [i], array: [...arr] };
+                }
+
+                // Oznacz wszystkie jako posortowane na końcu
+                for (let i = 0; i < n; i++) {
+                    yield { type: 'mark_sorted', indices: [i], array: [...arr] };
+                }
+            }
+
+            getMetrics() {
+                const elapsed = this.startTime ? performance.now() - this.startTime : 0;
+                return {
+                    comparisons: this.comparisons,
+                    swaps: this.swaps,
+                    writes: this.writes,
+                    timeMs: elapsed
+                };
+            }
+
+            isStable() {
+                return true;
+            }
+
+            getPseudocode() {
+                return [
+                    "for i = 0 to n-1:",
+                    "    min_idx = i",
+                    "    for j = i+1 to n-1:",
+                    "        if arr[j] < arr[min_idx]:",
+                    "            min_idx = j",
+                    "    if min_idx != i:",
+                    "        przesuń elementy arr[i..min_idx-1] w prawo",
+                    "        arr[i] = arr[min_idx]",
+                    "    oznacz arr[i] jako posortowany"
+                ];
+            }
+        }
+
+        // ========== SELECTION SORT (dla porównania) ==========
+        class SelectionSort {
+            constructor() {
+                this.comparisons = 0;
+                this.swaps = 0;
+                this.writes = 0;
+                this.startTime = null;
+            }
+
+            *sort(arr) {
+                this.comparisons = 0;
+                this.swaps = 0;
+                this.writes = 0;
+                this.startTime = performance.now();
+
+                const n = arr.length;
+                if (n === 0) return;
+                if (n === 1) {
+                    yield { type: 'mark_sorted', indices: [0], array: [...arr] };
+                    return;
+                }
+
+                for (let i = 0; i < n; i++) {
+                    let minIdx = i;
+                    for (let j = i + 1; j < n; j++) {
+                        yield { type: 'compare', indices: [j, minIdx], array: [...arr] };
+                        this.comparisons++;
+                        if (arr[j] < arr[minIdx]) {
+                            minIdx = j;
+                        }
+                    }
+
+                    if (minIdx !== i) {
+                        yield { type: 'swap', indices: [i, minIdx], array: [...arr] };
+                        this.swaps++;
+                        [arr[i], arr[minIdx]] = [arr[minIdx], arr[i]];
+                    }
+
+                    yield { type: 'mark_sorted', indices: [i], array: [...arr] };
+                }
+            }
+
+            getMetrics() {
+                const elapsed = this.startTime ? performance.now() - this.startTime : 0;
+                return {
+                    comparisons: this.comparisons,
+                    swaps: this.swaps,
+                    writes: this.writes,
+                    timeMs: elapsed
+                };
+            }
+
+            isStable() {
+                return false;
+            }
+
+            getPseudocode() {
+                return [
+                    "for i = 0 to n-1:",
+                    "    min_idx = i",
+                    "    for j = i+1 to n-1:",
+                    "        if arr[j] < arr[min_idx]:",
+                    "            min_idx = j",
+                    "    swap(arr[i], arr[min_idx])",
+                    "    oznacz arr[i] jako posortowany"
+                ];
+            }
+        }
+
+        // ========== CANVAS VISUALIZER ==========
+        class CanvasVisualizer {
+            constructor(canvas, arr) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.arr = [...arr];
+                this.originalArr = [...arr];
+                this.colors = new Array(arr.length).fill('#4A90E2');
+                this.setupCanvas();
+            }
+
+            setupCanvas() {
+                const container = this.canvas.parentElement;
+                const maxWidth = container.clientWidth - 40;
+                const barWidth = Math.max(20, Math.min(50, maxWidth / this.arr.length));
+                const canvasWidth = Math.min(maxWidth, barWidth * this.arr.length + 100);
+                const canvasHeight = 400;
+
+                this.canvas.width = canvasWidth;
+                this.canvas.height = canvasHeight;
+
+                this.barWidth = barWidth;
+                this.maxValue = Math.max(...this.arr, 1);
+                this.padding = 20;
+                this.chartWidth = canvasWidth - 2 * this.padding;
+                this.chartHeight = canvasHeight - 80;
+            }
+
+            updateArray(newArr) {
+                this.arr = [...newArr];
+                this.setupCanvas();
+            }
+
+            getColor(eventType, indices) {
+                const colors = new Array(this.arr.length).fill('#4A90E2');
+
+                if (eventType === 'compare') {
+                    indices.forEach(idx => {
+                        if (idx >= 0 && idx < colors.length) {
+                            colors[idx] = '#FFD700';
+                        }
+                    });
+                } else if (eventType === 'swap') {
+                    indices.forEach(idx => {
+                        if (idx >= 0 && idx < colors.length) {
+                            colors[idx] = '#FF6B6B';
+                        }
+                    });
+                } else if (eventType === 'write') {
+                    indices.forEach(idx => {
+                        if (idx >= 0 && idx < colors.length) {
+                            colors[idx] = '#FF8C42';
+                        }
+                    });
+                } else if (eventType === 'mark_sorted') {
+                    indices.forEach(idx => {
+                        if (idx >= 0 && idx < colors.length) {
+                            colors[idx] = '#51CF66';
+                        }
+                    });
+                }
+
+                return colors;
+            }
+
+            draw(eventType = null, indices = []) {
+                const colors = eventType ? this.getColor(eventType, indices) : this.colors;
+
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+                this.ctx.fillStyle = '#FFFFFF';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+                const barSpacing = this.chartWidth / this.arr.length;
+                const scale = this.chartHeight / this.maxValue;
+
+                for (let i = 0; i < this.arr.length; i++) {
+                    const x = this.padding + i * barSpacing + (barSpacing - this.barWidth) / 2;
+                    const height = this.arr[i] * scale;
+                    const y = this.canvas.height - this.padding - height - 30;
+
+                    this.ctx.fillStyle = colors[i];
+                    this.ctx.fillRect(x, y, this.barWidth, height);
+
+                    this.ctx.strokeStyle = '#333';
+                    this.ctx.lineWidth = 2;
+                    this.ctx.strokeRect(x, y, this.barWidth, height);
+
+                    this.ctx.fillStyle = '#333';
+                    this.ctx.font = 'bold 14px Arial';
+                    this.ctx.textAlign = 'center';
+                    this.ctx.fillText(
+                        this.arr[i].toString(),
+                        x + this.barWidth / 2,
+                        y - 5
+                    );
+
+                    this.ctx.fillStyle = '#666';
+                    this.ctx.font = '12px Arial';
+                    this.ctx.fillText(
+                        `[${i}]`,
+                        x + this.barWidth / 2,
+                        this.canvas.height - this.padding - 10
+                    );
+                }
+
+                this.drawLegend();
+            }
+
+            drawLegend() {
+                const legendY = 10;
+                const legendItems = [
+                    { color: '#4A90E2', label: 'Normalny' },
+                    { color: '#FFD700', label: 'Porównanie' },
+                    { color: '#FF8C42', label: 'Zapis' },
+                    { color: '#FF6B6B', label: 'Zamiana' },
+                    { color: '#51CF66', label: 'Posortowany' }
+                ];
+
+                this.ctx.font = '12px Arial';
+                let x = this.padding;
+
+                legendItems.forEach(item => {
+                    this.ctx.fillStyle = item.color;
+                    this.ctx.fillRect(x, legendY, 15, 15);
+                    this.ctx.strokeStyle = '#333';
+                    this.ctx.strokeRect(x, legendY, 15, 15);
+
+                    this.ctx.fillStyle = '#333';
+                    this.ctx.textAlign = 'left';
+                    this.ctx.fillText(item.label, x + 20, legendY + 12);
+
+                    x += 100;
+                });
+            }
+        }
+
+        // ========== GŁÓWNA APLIKACJA ==========
+        class App {
+            constructor() {
+                this.steps = [];
+                this.currentStep = 0;
+                this.isPlaying = false;
+                this.animationId = null;
+                this.arr = [];
+                this.originalArr = [];
+                this.algorithm = null;
+                this.metrics = {};
+                this.stepLog = [];
+                this.visualizer = null;
+                this.comparisonMetrics = null;
+
+                this.initializeElements();
+                this.attachEventListeners();
+            }
+
+            initializeElements() {
+                this.elements = {
+                    algorithm: document.getElementById('algorithm'),
+                    bufferStrategy: document.getElementById('buffer-strategy'),
+                    bufferStrategyGroup: document.getElementById('buffer-strategy-group'),
+                    arraySize: document.getElementById('array-size'),
+                    sizeValue: document.getElementById('size-value'),
+                    distribution: document.getElementById('distribution'),
+                    manualInput: document.getElementById('manual-input'),
+                    manualInputGroup: document.getElementById('manual-input-group'),
+                    speed: document.getElementById('speed'),
+                    speedValue: document.getElementById('speed-value'),
+                    stepSlider: document.getElementById('step-slider'),
+                    stepInfo: document.getElementById('step-info'),
+                    resetBtn: document.getElementById('reset-btn'),
+                    generateBtn: document.getElementById('generate-btn'),
+                    playBtn: document.getElementById('play-btn'),
+                    pauseBtn: document.getElementById('pause-btn'),
+                    stepBtn: document.getElementById('step-btn'),
+                    exportCsvBtn: document.getElementById('export-csv-btn'),
+                    exportPngBtn: document.getElementById('export-png-btn'),
+                    canvas: document.getElementById('visualization-canvas'),
+                    originalArray: document.getElementById('original-array'),
+                    sortedArray: document.getElementById('sorted-array'),
+                    metricsSection: document.getElementById('metrics-section'),
+                    animationSection: document.getElementById('animation-section'),
+                    exportSection: document.getElementById('export-section'),
+                    comparisonSection: document.getElementById('comparison-section'),
+                    pseudocodeSection: document.getElementById('pseudocode-section'),
+                    pseudocode: document.getElementById('pseudocode'),
+                    stabilityInfo: document.getElementById('stability-info'),
+                    comparisonChart: document.getElementById('comparison-chart'),
+                    edgeCasesInfo: document.getElementById('edge-cases-info'),
+                    metricComparisons: document.getElementById('metric-comparisons'),
+                    metricWrites: document.getElementById('metric-writes'),
+                    metricSwaps: document.getElementById('metric-swaps'),
+                    metricTime: document.getElementById('metric-time')
+                };
+            }
+
+            attachEventListeners() {
+                this.elements.arraySize.addEventListener('input', (e) => {
+                    this.elements.sizeValue.textContent = e.target.value;
+                });
+
+                this.elements.speed.addEventListener('input', (e) => {
+                    this.elements.speedValue.textContent = e.target.value;
+                });
+
+                this.elements.distribution.addEventListener('change', (e) => {
+                    this.elements.manualInputGroup.style.display = 
+                        e.target.value === 'manual' ? 'block' : 'none';
+                });
+
+                this.elements.algorithm.addEventListener('change', (e) => {
+                    this.elements.bufferStrategyGroup.style.display = 
+                        e.target.value === 'stable' ? 'block' : 'none';
+                });
+
+                this.elements.stepSlider.addEventListener('input', (e) => {
+                    this.currentStep = parseInt(e.target.value);
+                    this.updateVisualization();
+                });
+
+                this.elements.resetBtn.addEventListener('click', () => this.reset());
+                this.elements.generateBtn.addEventListener('click', () => this.generateAndSort());
+                this.elements.playBtn.addEventListener('click', () => this.play());
+                this.elements.pauseBtn.addEventListener('click', () => this.pause());
+                this.elements.stepBtn.addEventListener('click', () => this.step());
+                this.elements.exportCsvBtn.addEventListener('click', () => this.exportCSV());
+                this.elements.exportPngBtn.addEventListener('click', () => this.exportPNG());
+            }
+
+            reset() {
+                this.steps = [];
+                this.currentStep = 0;
+                this.isPlaying = false;
+                this.arr = [];
+                this.originalArr = [];
+                this.stepLog = [];
+                this.comparisonMetrics = null;
+                this.pause();
+                this.updateUI();
+            }
+
+            generateAndSort() {
+                const n = parseInt(this.elements.arraySize.value);
+                const distribution = this.elements.distribution.value;
+                let arr = [];
+
+                if (distribution === 'manual') {
+                    arr = DataGenerator.fromInput(this.elements.manualInput.value);
+                } else if (distribution === 'random') {
+                    arr = DataGenerator.random(n);
+                } else if (distribution === 'ascending') {
+                    arr = DataGenerator.ascending(n);
+                } else if (distribution === 'descending') {
+                    arr = DataGenerator.descending(n);
+                } else if (distribution === 'almost-sorted') {
+                    arr = DataGenerator.almostSorted(n);
+                } else if (distribution === 'duplicates') {
+                    arr = DataGenerator.withDuplicates(n);
+                }
+
+                if (arr.length === 0) {
+                    alert('Nieprawidłowe dane wejściowe!');
+                    return;
+                }
+
+                this.reset();
+                this.originalArr = [...arr];
+                this.arr = [...arr];
+
+                const algorithmType = this.elements.algorithm.value;
+                const bufferStrategy = this.elements.bufferStrategy.value;
+
+                if (algorithmType === 'stable') {
+                    this.algorithm = new StableSelectionSort(bufferStrategy);
+                } else {
+                    this.algorithm = new SelectionSort();
+                }
+
+                this.steps = [];
+                this.stepLog = [];
+                const arrCopy = [...arr];
+
+                for (const step of this.algorithm.sort(arrCopy)) {
+                    this.steps.push(step);
+                    this.stepLog.push({
+                        step: this.steps.length,
+                        event: step.type,
+                        indices: JSON.stringify(step.indices),
+                        array: JSON.stringify(step.array)
+                    });
+                }
+
+                this.metrics = this.algorithm.getMetrics();
+                this.currentStep = 0;
+
+                // Porównanie z Selection Sort
+                this.compareAlgorithms(arr);
+
+                this.visualizer = new CanvasVisualizer(this.elements.canvas, this.arr);
+
+                this.updateUI();
+                this.updateVisualization();
+                this.updatePseudocode();
+            }
+
+            compareAlgorithms(originalArr) {
+                // Uruchom oba algorytmy dla porównania
+                const stableSorter = new StableSelectionSort('full');
+                const normalSorter = new SelectionSort();
+
+                const arr1 = [...originalArr];
+                const arr2 = [...originalArr];
+
+                for (const _ of stableSorter.sort(arr1)) {}
+                for (const _ of normalSorter.sort(arr2)) {}
+
+                const stableMetrics = stableSorter.getMetrics();
+                const normalMetrics = normalSorter.getMetrics();
+
+                this.comparisonMetrics = {
+                    stable: stableMetrics,
+                    normal: normalMetrics
+                };
+            }
+
+            updateUI() {
+                const hasSteps = this.steps.length > 0;
+
+                this.elements.animationSection.style.display = hasSteps ? 'block' : 'none';
+                this.elements.metricsSection.style.display = hasSteps ? 'block' : 'none';
+                this.elements.exportSection.style.display = hasSteps ? 'block' : 'none';
+                this.elements.pseudocodeSection.style.display = hasSteps ? 'block' : 'none';
+                this.elements.comparisonSection.style.display = hasSteps ? 'block' : 'none';
+                this.elements.edgeCasesInfo.style.display = hasSteps ? 'block' : 'none';
+
+                if (hasSteps) {
+                    this.elements.stepSlider.max = this.steps.length - 1;
+                    this.elements.stepSlider.value = this.currentStep;
+                    this.elements.stepInfo.textContent = `${this.currentStep + 1}/${this.steps.length}`;
+
+                    this.elements.metricComparisons.textContent = this.metrics.comparisons || 0;
+                    this.elements.metricWrites.textContent = this.metrics.writes || 0;
+                    this.elements.metricSwaps.textContent = this.metrics.swaps || 0;
+                    this.elements.metricTime.textContent = (this.metrics.timeMs || 0).toFixed(2);
+
+                    const isStable = this.algorithm.isStable();
+                    this.elements.stabilityInfo.className = `stability-info ${isStable ? 'stable' : 'unstable'}`;
+                    this.elements.stabilityInfo.innerHTML = isStable
+                        ? '🟢 <strong>Stabilny:</strong> Tak - elementy o tej samej wartości zachowują względną kolejność.'
+                        : '🔴 <strong>Stabilny:</strong> Nie - elementy o tej samej wartości mogą zmienić kolejność.';
+
+                    this.elements.originalArray.textContent = JSON.stringify(this.originalArr);
+                    if (this.steps.length > 0) {
+                        const lastStep = this.steps[this.steps.length - 1];
+                        this.elements.sortedArray.textContent = JSON.stringify(lastStep.array);
+                    }
+
+                    // Wykres porównania
+                    if (this.comparisonMetrics) {
+                        this.updateComparisonChart();
+                    }
+                }
+            }
+
+            updateComparisonChart() {
+                if (!this.comparisonMetrics) return;
+
+                const stable = this.comparisonMetrics.stable;
+                const normal = this.comparisonMetrics.normal;
+
+                const maxComparisons = Math.max(stable.comparisons, normal.comparisons);
+                const maxWrites = Math.max(stable.writes, normal.writes);
+                const maxSwaps = Math.max(stable.swaps, normal.swaps);
+                const maxTime = Math.max(stable.timeMs, normal.timeMs);
+
+                this.elements.comparisonChart.innerHTML = `
+                    <div class="comparison-bar">
+                        <div class="comparison-label">Porównania:</div>
+                        <div class="comparison-bar-container">
+                            <div class="comparison-bar-fill" style="width: ${(stable.comparisons / maxComparisons) * 100}%"></div>
+                        </div>
+                        <div class="comparison-value">Stable: ${stable.comparisons}</div>
+                    </div>
+                    <div class="comparison-bar">
+                        <div class="comparison-label"></div>
+                        <div class="comparison-bar-container">
+                            <div class="comparison-bar-fill" style="width: ${(normal.comparisons / maxComparisons) * 100}%; background: #ff6b6b;"></div>
+                        </div>
+                        <div class="comparison-value">Normal: ${normal.comparisons}</div>
+                    </div>
+                    <div class="comparison-bar">
+                        <div class="comparison-label">Zapisy:</div>
+                        <div class="comparison-bar-container">
+                            <div class="comparison-bar-fill" style="width: ${(stable.writes / maxWrites) * 100}%"></div>
+                        </div>
+                        <div class="comparison-value">Stable: ${stable.writes}</div>
+                    </div>
+                    <div class="comparison-bar">
+                        <div class="comparison-label"></div>
+                        <div class="comparison-bar-container">
+                            <div class="comparison-bar-fill" style="width: ${(normal.writes / maxWrites) * 100}%; background: #ff6b6b;"></div>
+                        </div>
+                        <div class="comparison-value">Normal: ${normal.writes}</div>
+                    </div>
+                    <div class="comparison-bar">
+                        <div class="comparison-label">Czas (ms):</div>
+                        <div class="comparison-bar-container">
+                            <div class="comparison-bar-fill" style="width: ${(stable.timeMs / maxTime) * 100}%"></div>
+                        </div>
+                        <div class="comparison-value">Stable: ${stable.timeMs.toFixed(2)}</div>
+                    </div>
+                    <div class="comparison-bar">
+                        <div class="comparison-label"></div>
+                        <div class="comparison-bar-container">
+                            <div class="comparison-bar-fill" style="width: ${(normal.timeMs / maxTime) * 100}%; background: #ff6b6b;"></div>
+                        </div>
+                        <div class="comparison-value">Normal: ${normal.timeMs.toFixed(2)}</div>
+                    </div>
+                `;
+            }
+
+            updateVisualization() {
+                if (!this.visualizer || this.steps.length === 0) return;
+
+                const step = this.steps[this.currentStep];
+                this.visualizer.updateArray(step.array);
+                this.visualizer.draw(step.type, step.indices);
+
+                this.elements.stepInfo.textContent = `${this.currentStep + 1}/${this.steps.length}`;
+                this.elements.stepSlider.value = this.currentStep;
+            }
+
+            updatePseudocode() {
+                if (!this.algorithm) return;
+
+                const pseudocode = this.algorithm.getPseudocode();
+                const currentStep = this.steps[this.currentStep];
+                let activeLine = -1;
+
+                if (currentStep) {
+                    if (currentStep.type === 'compare') {
+                        activeLine = 3;
+                    } else if (currentStep.type === 'write') {
+                        activeLine = 6;
+                    } else if (currentStep.type === 'mark_sorted') {
+                        activeLine = 8;
+                    }
+                }
+
+                this.elements.pseudocode.innerHTML = pseudocode
+                    .map((line, index) => {
+                        const isActive = index === activeLine;
+                        return `<div class="pseudocode-line ${isActive ? 'active' : ''}">${line}</div>`;
+                    })
+                    .join('');
+            }
+
+            play() {
+                if (this.currentStep >= this.steps.length - 1) {
+                    this.currentStep = 0;
+                }
+                this.isPlaying = true;
+                this.animate();
+            }
+
+            pause() {
+                this.isPlaying = false;
+                if (this.animationId) {
+                    cancelAnimationFrame(this.animationId);
+                }
+            }
+
+            step() {
+                this.pause();
+                if (this.currentStep < this.steps.length - 1) {
+                    this.currentStep++;
+                    this.updateVisualization();
+                    this.updatePseudocode();
+                }
+            }
+
+            animate() {
+                if (!this.isPlaying) return;
+
+                if (this.currentStep < this.steps.length - 1) {
+                    this.currentStep++;
+                    this.updateVisualization();
+                    this.updatePseudocode();
+
+                    const speed = parseInt(this.elements.speed.value);
+                    setTimeout(() => {
+                        this.animationId = requestAnimationFrame(() => this.animate());
+                    }, speed);
+                } else {
+                    this.pause();
+                }
+            }
+
+            exportCSV() {
+                if (this.stepLog.length === 0) return;
+
+                const headers = ['Krok', 'Zdarzenie', 'Indeksy', 'Tablica'];
+                const rows = this.stepLog.map(log => [
+                    log.step,
+                    log.event,
+                    log.indices,
+                    log.array
+                ]);
+
+                const csvContent = [
+                    headers.join(','),
+                    ...rows.map(row => row.join(','))
+                ].join('\n');
+
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'sorting_log.csv';
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+
+            exportPNG() {
+                if (!this.elements.canvas) return;
+
+                const url = this.elements.canvas.toDataURL('image/png');
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'visualization.png';
+                a.click();
+            }
+        }
+
+        // Inicjalizacja
+        document.addEventListener('DOMContentLoaded', () => {
+            new App();
+        });
+    </script>
+</body>
+</html>
